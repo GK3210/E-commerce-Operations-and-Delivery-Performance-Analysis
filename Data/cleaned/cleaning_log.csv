@@ -1,0 +1,27 @@
+table,issue,action,rows_affected
+customers,zip prefix read as int (leading zeros lost); city text inconsistent,zip padded to 5 chars; city normalised; state upper-cased,99441
+customers,exact duplicate rows,dropped,0
+sellers,zip prefix leading zeros; city text inconsistent,zip padded; city normalised,3095
+geolocation,exact duplicate rows,dropped,279669
+geolocation,coordinates outside Brazil bounding box,dropped,33
+geolocation,many rows per zip prefix (joins would fan out),"aggregated to 1 row per zip prefix (mean lat/lng, modal city/state): 1,000,163 -> 19,010 rows",1000163
+products,misspelt columns 'lenght',renamed to 'length',32951
+category_translation,2 categories used in products are missing from translation table,"added manually (pc_gamer, portateis_cozinha_e_preparadores_de_alimentos)",2
+products,missing category name,filled with 'unknown' (English name added via translation),610
+products,weight = 0 g (impossible),set to NaN,4
+products,missing name length / description length / photo qty (same rows as missing category),"left as NaN, flagged in has_missing_attributes",610
+order_items,no derived value column,added item_total_value = price + freight_value,112650
+order_items,freight_value = 0 (free shipping),kept - valid business case,383
+order_payments,payment_type 'not_defined' with 0 value,dropped,3
+order_payments,installments = 0 on a card payment,set to 1,2
+order_payments,payment_value = 0 (vouchers),kept - valid,6
+order_reviews,orders with several reviews / repeated review_id,"kept latest review per order (one row per order_id, unique review_id)",1129
+order_reviews,comment title/message mostly empty,kept as NULL; has_comment flag added,57541
+orders,timestamps stored as text,converted to datetime,99441
+orders,status 'delivered' but no customer delivery date,"kept, flagged in flag_delivered_missing_date",8
+orders,carrier pickup date earlier than purchase date,"kept, flagged in flag_carrier_before_purchase",166
+orders,customer delivery date earlier than carrier pickup,"kept, flagged in flag_customer_before_carrier",23
+orders,canceled orders with a delivery date,"kept, flagged in flag_canceled_but_delivered",6
+orders,no delivery performance metrics,"added approval_hours, delivery_days, estimated_delivery_days, delivery_delay_days, is_late, is_valid_delivery",96447
+orders,orders with no order_items (mostly unavailable/canceled),kept - visible via item_count = 0 in orders_master,775
+orders_master,analysis needs a joined order-level table,built: orders + customers + item totals + payment totals + review score (1 row per order),99441
